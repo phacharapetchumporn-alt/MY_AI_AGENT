@@ -27,6 +27,19 @@
 - [x] Task V.1: Pass `node --check` on all JS files and `node --test` for sandbox, QA, LLM parser, and API end-to-end tests
 - [x] Task V.2: Verify server starts cleanly, builds a demo web project via `POST /api/build`, serves preview HTML/CSS/JS, and streams SSE events
 
+## Phase 4.5: Framework Migration (Next — before Phase 5)
+Plan: [React + Fastify + TypeScript](docs/superpowers/plans/2026-12-24-react-fastify-typescript-migration.md)
+
+- [ ] Task 4.5.1: Convert the backend to TypeScript and ESM
+- [ ] Task 4.5.2: Move the HTTP server to Fastify
+- [ ] Task 4.5.3: Add request guards and preview isolation
+- [ ] Task 4.5.4: Update the Gemini default; add LLM timeout and build limit
+- [ ] Task 4.5.5: Set up the Vite + React shell and agent store
+- [ ] Task 4.5.6: Port agent management
+- [ ] Task 4.5.7: Port Builder, live events, logs, flows and metrics
+- [ ] Task 4.5.8: Port the 3D network
+- [ ] Task 4.5.9: Cut over to the new client and remove legacy files after approval
+
 ## Phase 5: Multi-Agent AI Employee Team (Next — Planned)
 - [ ] Task 5.1: Replace generic mock agents with 8 named AI employees (Captain, Milo, Athena, Pixel, Nova, Atlas, Sherlock, Fixer) with real prompts, schemas, and tool permissions
 - [ ] Task 5.2: Add Employee Directory Cards with unique SVG icons, accent borders, responsibilities, and deliverables
