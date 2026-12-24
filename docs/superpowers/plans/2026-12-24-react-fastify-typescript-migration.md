@@ -48,6 +48,7 @@
 | `client/src/api/{client,useServerEvents}.ts` | HTTP calls and the SSE subscription |
 | `client/src/features/{network,agents,builder,flows,logs,metrics}/` | One folder per screen area |
 | `client/src/components/` | `Modal`, `Toast`, `Sidebar`, `TopBar` |
+| `Dockerfile`, `compose.yaml`, `.dockerignore` | Container build and one-command run |
 | `tests/server/*.test.ts` | Server tests |
 | `client/src/**/*.test.ts(x)` | Client tests, next to the code |
 
@@ -313,9 +314,59 @@ export function useServerEvents(handlers: {
 - [ ] **Step 6:** In the "Phase 4.5: Framework Migration" section of `todo.md`, confirm Tasks 4.5.1-4.5.8 are checked and note any remaining issues. Keep all other phases and items.
 - [ ] **Step 7:** Rerun the Step 3 checks after the deletion and review the full diff for secrets and unrelated changes. Check off Task 4.5.9 only after they pass.
 
+### Task 10: Docker Compose
+
+Run the finished app with `docker compose up`. This is for running or sharing the app; daily development stays on the npm scripts.
+
+**Files:**
+- Create: `Dockerfile`, `compose.yaml`, `.dockerignore`
+- Modify: `todo.md`
+
+**Interfaces:**
+- Consumes: `npm run build`, `node server/index.ts`, `GET /api/health`, `AppConfig.clientDir` and the `SIGTERM` handling from Task 2
+- Produces: one Compose service named `app` at `http://localhost:3000`
+
+- [ ] **Step 1:** Run `docker compose version` and `docker info`. If Docker is missing or not running, stop and tell the user; do not install it.
+- [ ] **Step 2:** Create `.dockerignore` with `.git`, `.env`, `.env.*`, `node_modules`, `dist`, `generated`, `docs`, `tests` and `*.log`.
+- [ ] **Step 3:** Create a multi-stage `Dockerfile` on `node:24-slim`. The build stage runs `npm ci` and `npm run build`. The final stage runs `npm ci --omit=dev`, copies `server/`, `shared/` and `dist/client/`, creates `/app/generated` owned by `node`, sets `NODE_ENV=production`, switches to `USER node`, and starts with `CMD ["node", "server/index.ts"]`. Do not pass secrets as build arguments.
+- [ ] **Step 4:** Create `compose.yaml`:
+
+```yaml
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      GENERATED_DIR: /app/generated
+    volumes:
+      - ./generated:/app/generated
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+```
+
+Keep the `127.0.0.1:` port prefix. The app has no login, so exposing it to the network would let others start builds with the user's API key.
+
+- [ ] **Step 5:** Run `docker compose config --quiet`. Expected: exit code 0. Do not run it without `--quiet`, because the full output prints values from `.env`.
+- [ ] **Step 6:** Test in demo mode so no paid provider is called. In PowerShell, run `docker compose build`, then `docker compose run --rm --service-ports -e LLM_PROVIDER=demo app`. Confirm that `/api/health` reports `demo`, a build completes, and its files appear in `generated/` on the host. Stop the container, start it again, and confirm that the project is still listed.
+- [ ] **Step 7:** Check that `.env` is not in the image: `docker compose run --rm --no-deps app node -e "console.log(require('node:fs').existsSync('/app/.env'))"`. Expected: `false`.
+- [ ] **Step 8:** Run `docker compose up -d --wait`. Expected: the service becomes healthy. Run `docker compose down`. Expected: it stops within 10 seconds and `generated/` is kept. Do not start builds in this step, because it may use the real provider from `.env`.
+- [ ] **Step 9:** Record the usage in `todo.md`: `docker compose up` to run, and `docker compose up --build` after code changes. On Linux, create `generated/` first and make it writable by UID 1000. Review the diff.
+
 ## Rollback
 
 - Tasks 1-4: restore the affected `server/`, `tests/` and `package.json` files from `6a0e0dd`. Project files in `generated/` keep the same format.
 - Tasks 5-8: the legacy UI is still served on port 3000, so stop using the Vite client.
 - Task 9: restore the legacy files and the allowlist route.
+- Task 10: run `docker compose down`, then use `npm start`. Files in `generated/` stay on the host.
 - Get the user's approval before any restore that would discard uncommitted work.

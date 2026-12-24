@@ -39,6 +39,7 @@ Plan: [React + Fastify + TypeScript](docs/superpowers/plans/2026-12-24-react-fas
 - [ ] Task 4.5.7: Port Builder, live events, logs, flows and metrics
 - [ ] Task 4.5.8: Port the 3D network
 - [ ] Task 4.5.9: Cut over to the new client and remove legacy files after approval
+- [ ] Task 4.5.10: Add Docker Compose so `docker compose up` runs the app
 
 ## Phase 5: Multi-Agent AI Employee Team (Next — Planned)
 - [ ] Task 5.1: Replace generic mock agents with 8 named AI employees (Captain, Milo, Athena, Pixel, Nova, Atlas, Sherlock, Fixer) with real prompts, schemas, and tool permissions
